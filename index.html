@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ありがとう、そしてこれからも。</title>
+  <meta name="description" content="2025年もありがとうございました。来年も仲良くしてくださいね。" />
+  <style>
+    :root{
+      --bg1:#0b1026;
+      --bg2:#1a2a6c;
+      --card: rgba(255,255,255,.08);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+      --accent: #ffd166;
+      --accent2:#06d6a0;
+      --border: rgba(255,255,255,.16);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", Segoe UI, Roboto, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 20%, #2d3dd9 0%, transparent 55%),
+                  radial-gradient(1000px 700px at 80% 20%, #ff4d8d 0%, transparent 55%),
+                  radial-gradient(1100px 800px at 50% 90%, #00c2ff 0%, transparent 55%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* floating dots */
+    .dots{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.65;
+      filter: blur(.2px);
+    }
+    .dot{
+      position:absolute;
+      width:10px; height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.18);
+      animation: float 10s linear infinite;
+    }
+    @keyframes float{
+      from{ transform: translateY(110vh) translateX(0) scale(.8); opacity:0; }
+      10%{ opacity:.9; }
+      to{ transform: translateY(-20vh) translateX(80px) scale(1.2); opacity:0; }
+    }
+
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .card{
+      width:min(720px, 92vw);
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding:28px 22px;
+    }
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing:.04em;
+    }
+    .spark{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(255,209,102,.75);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform:scale(.9); opacity:.7; }
+      50%{ transform:scale(1.25); opacity:1; }
+    }
+
+    h1{
+      margin: 10px 0 0;
+      font-size: clamp(22px, 3.2vw, 34px);
+      line-height:1.25;
+      letter-spacing:.02em;
+    }
+    .type{
+      margin-top: 14px;
+      font-size: clamp(16px, 2.2vw, 20px);
+      line-height:1.8;
+      color: var(--text);
+      min-height: 3.6em;
+      white-space: pre-wrap;
+    }
+    .cursor{
+      display:inline-block;
+      width:.6em;
+      margin-left:.12em;
+      border-bottom: 2px solid rgba(255,255,255,.72);
+      transform: translateY(-2px);
+      animation: blink .9s step-end infinite;
+    }
+    @keyframes blink{ 50%{ opacity:0; } }
+
+    .actions{
+      margin-top: 18px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    button{
+      appearance:none;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(255,255,255,.16); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    .primary{
+      border-color: rgba(255,209,102,.45);
+      background: rgba(255,209,102,.14);
+    }
+    .primary:hover{ background: rgba(255,209,102,.20); }
+
+    .note{
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.6;
+    }
+
+    /* confetti canvas */
+    canvas#fx{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .dot, .spark{ animation:none; }
+      .cursor{ animation:none; opacity:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="card" role="region" aria-label="年末年始メッセージ">
+      <div class="top">
+        <div class="badge"><span class="spark"></span><span id="yearLabel"></span></div>
+        <div class="badge" id="clock">--:--</div>
+      </div>
+
+      <h1>ありがとう、そしてこれからも。</h1>
+      <div class="type" id="type"></div>
+      <div class="actions">
+        <button class="primary" id="celebrate">🎉 ありがとうを送る</button>
+        <button id="toggle">💬 もう一言</button>
+        <button id="copy">📋 文面をコピー</button>
+      </div>
+
+      <div class="note">
+        ※ このページURLを送るだけでOK。<br/>
+        「動き」は控えめなので、上品に気持ちが伝わる想定です。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- floating dots ----------
+    const dots = document.getElementById('dots');
+    const DOTS = 28;
+    for(let i=0;i<DOTS;i++){
+      const d = document.createElement('div');
+      d.className = 'dot';
+      const left = Math.random()*100;
+      const delay = Math.random()*10;
+      const dur = 7 + Math.random()*9;
+      const size = 6 + Math.random()*14;
+      d.style.left = left+'vw';
+      d.style.animationDelay = (-delay)+'s';
+      d.style.animationDuration = dur+'s';
+      d.style.width = d.style.height = size+'px';
+      d.style.opacity = (0.12 + Math.random()*0.35).toFixed(2);
+      dots.appendChild(d);
+    }
+
+    // ---------- clock ----------
+    const clock = document.getElementById('clock');
+    function tick(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      clock.textContent = `${hh}:${mm}`;
+    }
+    tick(); setInterval(tick, 1000*10);
+
+    // ---------- year label ----------
+    const y = new Date().getFullYear();
+    document.getElementById('yearLabel').textContent = `${y-1} → ${y} に向けて`;
+
+    // ---------- typing ----------
+    const el = document.getElementById('type');
+    const messages = [
+`2025年もありがとうございました。
+来年も仲良くしてくださいね。`,
+`今年もたくさん助けてもらいました。
+来年も、変わらずよろしくお願いします。`,
+`ありがとう。
+また来年も、ゆるく楽しくいきましょう。`
+    ];
+    let msgIndex = 0;
+
+    function typeText(text, speed=26){
+      el.innerHTML = '';
+      let i = 0;
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      cursor.textContent = ' ';
+      el.appendChild(cursor);
+
+      const timer = setInterval(()=>{
+        if(i >= text.length){
+          clearInterval(timer);
+          return;
+        }
+        cursor.insertAdjacentText('beforebegin', text[i]);
+        i++;
+      }, speed);
+    }
+    typeText(messages[msgIndex]);
+
+    document.getElementById('toggle').addEventListener('click', ()=>{
+      msgIndex = (msgIndex + 1) % messages.length;
+      typeText(messages[msgIndex], 22);
+    });
+
+    // ---------- copy ----------
+    document.getElementById('copy').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(messages[msgIndex]);
+        toast('コピーしました');
+      }catch(e){
+        toast('コピーできませんでした（ブラウザ制限）');
+      }
+    });
+
+    // ---------- confetti ----------
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    function resize(){
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth+'px';
+      canvas.style.height = window.innerHeight+'px';
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function confettiBurst(){
+      const pieces = [];
+      const colors = ['#ffd166','#06d6a0','#ef476f','#118ab2','#ffffff'];
+      const cx = window.innerWidth/2;
+      const cy = window.innerHeight/3;
+
+      for(let i=0;i<160;i++){
+        pieces.push({
+          x: cx + (Math.random()-0.5)*40,
+          y: cy + (Math.random()-0.5)*20,
+          vx: (Math.random()-0.5)*8,
+          vy: - (3 + Math.random()*7),
+          g: 0.18 + Math.random()*0.08,
+          r: 2 + Math.random()*4,
+          a: 1,
+          rot: Math.random()*Math.PI,
+          vr: (Math.random()-0.5)*0.25,
+          c: colors[Math.floor(Math.random()*colors.length)]
+        });
+      }
+
+      let t = 0;
+      (function anim(){
+        t++;
+        ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+
+        pieces.forEach(p=>{
+          p.vy += p.g;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.a *= 0.992;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.a);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r, -p.r, p.r*2.2, p.r*1.4);
+          ctx.restore();
+        });
+
+        // stop condition
+        if(t < 240){
+          requestAnimationFrame(anim);
+        }else{
+          ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+        }
+      })();
+    }
+
+    document.getElementById('celebrate').addEventListener('click', ()=>{
+      confettiBurst();
+      toast('気持ち、届きますように');
+    });
+
+    // ---------- tiny toast ----------
+    let toastTimer;
+    function toast(text){
+      clearTimeout(toastTimer);
+      let t = document.getElementById('toast');
+      if(!t){
+        t = document.createElement('div');
+        t.id = 'toast';
+        t.style.position='fixed';
+        t.style.left='50%';
+        t.style.bottom='22px';
+        t.style.transform='translateX(-50%)';
+        t.style.padding='10px 12px';
+        t.style.border='1px solid rgba(255,255,255,.16)';
+        t.style.background='rgba(0,0,0,.35)';
+        t.style.backdropFilter='blur(10px)';
+        t.style.borderRadius='14px';
+        t.style.color='rgba(255,255,255,.92)';
+        t.style.fontSize='13px';
+        t.style.zIndex='9999';
+        document.body.appendChild(t);
+      }
+      t.textContent = text;
+      t.style.opacity='1';
+      toastTimer = setTimeout(()=>{ t.style.opacity='0'; }, 1400);
+    }
+  </script>
+</body>
+</html>
